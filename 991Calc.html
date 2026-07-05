@@ -887,6 +887,19 @@ perm(n,r){return this.fact(n)/this.fact(n-r);}
 comb(n,r){return this.perm(n,r)/this.fact(r);}
 toggleSD(){
   this.resHtml='';
+  // If already a fraction string like "49/40", convert to decimal
+  if(this.res.includes('/')){
+    const parts=this.res.split('/');
+    if(parts.length===2){
+      const num=parseFloat(parts[0]),den=parseFloat(parts[1]);
+      if(!isNaN(num)&&!isNaN(den)&&den!==0){
+        this.res=this.fmt(num/den);
+        this.ans=num/den;
+        this.isNew=true;this.buf=String(this.ans);
+        this.upd();return;
+      }
+    }
+  }
   const v=parseFloat(this.res);if(isNaN(v))return;
   for(let d=1;d<=1000;d++){const n=Math.round(v*d);if(Math.abs(v-n/d)<1e-9){if(d===1){this.res=String(n);break;}const g2=this.gcd(Math.abs(n),d);this.res=(n/g2)+'/'+(d/g2);break;}}
   this.upd();
