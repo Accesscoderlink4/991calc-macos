@@ -342,6 +342,7 @@ key(k){
 
   // digits
   if(/^[0-9.]$/.test(k)){
+    if(this.isNew&&this.expr.trim().endsWith('='))this.expr='';
     this.resHtml='';
     if(this.isNew){this.buf=k==='.'?'0.':k;this.isNew=false;}
     else{if(k==='.'&&this.buf.includes('.'))return;this.buf+=k;}
@@ -350,7 +351,9 @@ key(k){
   // operators
   if(['+','−','×','÷'].includes(k)){
     this.resHtml='';
-    this.expr+=(this.isNew?this.res:this.buf)+' '+k+' ';
+    if(this.expr.trim().endsWith('='))this.expr='';
+    const current=this.isNew?(this.buf||this.res):this.buf;
+    this.expr+=current+' '+k+' ';
     this.isNew=true;this.upd();return;
   }
   // equals
@@ -530,7 +533,8 @@ calc(pct=false){
   if(!e.trim())return;
   try{
     let r;
-    if(/[𝒊ij∠]/.test(e)){
+    const usesComplex=/[𝒊ij∠]/.test(e)||(typeof this.ans==='object'&&/\bAns\b/.test(e));
+    if(usesComplex){
       r=this.evalCx(e);
       this.res=typeof r==='object'?this.fmtCx(r):this.fmt(r);
       if(typeof r==='object')this.ans=r;else this.ans=r;
@@ -539,9 +543,15 @@ calc(pct=false){
       if(pct){val=val/100*(this.ans||1);}
       r=this.fmt(val);this.ans=val;this.res=r;
     }
-    this.expr=e+' =';this.isNew=true;this.buf=String(this.ans);
+    this.expr=e+' =';this.isNew=true;this.buf=typeof this.ans==='object'?this.cxLiteral(this.ans):String(this.ans);
   }catch(err){this.res='Math ERROR';this.isNew=true;}
   this.upd();
+}
+
+cxLiteral(c){
+  if(!c||typeof c!=='object')return String(c);
+  const re=+c.re.toPrecision(15),im=+c.im.toPrecision(15);
+  return `(${re}${im<0?'':'+'}${im}𝒊)`;
 }
 
 evalE(e){

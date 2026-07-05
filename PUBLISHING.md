@@ -29,18 +29,18 @@ Choose:
 From this project folder:
 
 ```bash
-gh repo create openclaw1/991calc-macos --public --source=. --remote=origin --push \
+gh repo create Accesscoderlink4/991calc-macos --public --source=. --remote=origin --push \
   --description "Open-source 991-style scientific calculator for macOS."
 ```
 
-If your GitHub username is not `openclaw1`, replace it in the command.
+If your GitHub username is not `Accesscoderlink4`, replace it in the command.
 
 ## 3. Create First Release
 
 ```bash
-gh release create v1.1.0 dist/991Calc-for-macOS.zip \
-  --title "991Calc for macOS v1.1.0" \
-  --notes "Initial open-source release with native arm64 macOS app, natural fractions, complex arithmetic, matrices, vectors, and statistics."
+gh release create v1.1.2 dist/991Calc-for-macOS.zip \
+  --title "991Calc for macOS v1.1.2" \
+  --notes "Fixes complex impedance expressions such as 1÷(0.004+0.0533i), adds regression tests, and keeps complex answers reusable for follow-up operations."
 ```
 
 ## 4. Enable GitHub Pages
@@ -56,6 +56,5 @@ In GitHub:
 Your project website will be:
 
 ```text
-https://openclaw1.github.io/991calc-macos/
+https://Accesscoderlink4.github.io/991calc-macos/
 ```
-

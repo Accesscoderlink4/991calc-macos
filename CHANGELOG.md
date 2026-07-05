@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- Fixed and regression-tested complex impedance expressions such as `1÷(0.004+0.0533i)`.
+- Complex answers are now kept as reusable complex literals internally instead of `[object Object]`.
+- Added a Node-based calculator regression test and wired it into the build script.
+
 ## 1.1.1
 
 - Fixed S⇔D (fraction/decimal toggle) dropping denominator when converting fraction back to decimal (e.g. "49/40" → "49" instead of "1.225").
@@ -13,4 +19,3 @@
 - Improved window scaling so the full calculator remains visible.
 - Replaced app icon with rounded macOS icon artwork.
 - Added GitHub-ready documentation, build script, and Pages landing page.
-

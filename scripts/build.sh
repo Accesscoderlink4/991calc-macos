@@ -17,6 +17,9 @@ fi
 echo "Syncing standalone HTML..."
 cp "$HTML" "$ROOT/991Calc.html"
 
+echo "Running regression tests..."
+"$ROOT/scripts/test.sh"
+
 echo "Regenerating icon..."
 python3 "$ROOT/NativeApp/make_icon.py" >/dev/null
 iconutil -c icns "$APP/Contents/Resources/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
@@ -45,4 +48,3 @@ echo "Done:"
 file "$EXEC"
 lipo -info "$EXEC"
 ls -lh "$DIST/991Calc-for-macOS.zip"
-

@@ -22,7 +22,7 @@
 我已经把源码、构建脚本、macOS App 包和 GitHub Pages 首页都整理好了，后续会继续补更多工程计算细节。
 
 GitHub：
-github.com/openclaw1/991calc-macos
+github.com/Accesscoderlink4/991calc-macos
 
 欢迎试用、提 issue、提 PR。
 
