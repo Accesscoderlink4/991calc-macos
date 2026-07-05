@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>991Calc for macOS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+:root{--lcd:#dce9dd;--lcd-dark:#14261f;--ink:#111813;--body:#151518;--edge:#5d6068;--blue:#0b5aa8;--shift:#d8bd47;--alpha:#d84f78;--cyan:#35a8db}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#e9ebee;display:flex;justify-content:center;align-items:center;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.fit-wrap{display:flex;justify-content:center;align-items:flex-start;flex:0 0 auto}
+.calc{width:424px;min-height:812px;padding:18px 22px 24px;border-radius:48px 48px 34px 34px;background:linear-gradient(145deg,#3b3c41 0%,#141417 32%,#27282d 100%);position:relative;box-shadow:0 28px 65px rgba(20,20,20,.34),inset 0 0 0 2px #686b73,inset 0 -12px 22px rgba(255,255,255,.08);transform:scale(var(--ui-scale,1));transform-origin:top center}
+.calc:before{content:"";position:absolute;inset:12px;border-radius:40px 40px 28px 28px;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 7px),repeating-linear-gradient(135deg,rgba(0,0,0,.18) 0 2px,transparent 2px 8px);mix-blend-mode:screen;opacity:.45}
+.calc>*{position:relative}
+.top-frame{padding:2px 8px 12px}
+.brand-row{display:grid;grid-template-columns:1fr 142px 26px;gap:10px;align-items:start;margin-bottom:10px}
+.brand-casio{display:block;color:#f2f3f5;font-size:23px;font-weight:800;letter-spacing:2.4px;line-height:1;text-shadow:0 1px 0 #000}
+.brand-model{display:block;margin-top:8px;color:#f3f3f3;font-size:11px;font-weight:600;letter-spacing:.3px}
+.classwiz{display:block;color:#c94154;font-size:15px;letter-spacing:4px;margin-top:2px;font-weight:700}
+.solar{height:45px;border-radius:8px;background:linear-gradient(90deg,#210f11,#2c1719 18%,#12090b 18%,#12090b 22%,#2b1517 22%,#2b1517 42%,#13090b 42%,#13090b 46%,#2c1719 46%,#2c1719 70%,#13090b 70%,#13090b 74%,#2b1517 74%);box-shadow:inset 0 0 0 2px #090909,inset 0 7px 12px rgba(255,255,255,.08)}
+.seal{height:45px;border-radius:5px;background:linear-gradient(135deg,#5d4b18,#f2e77d 45%,#296b45 55%,#b89432);box-shadow:inset 0 0 0 1px rgba(0,0,0,.65)}
+.disp-frame{padding:10px 11px 12px;border-radius:20px;background:linear-gradient(145deg,#0a0a0c,#303136 52%,#08080a);box-shadow:inset 0 0 0 2px #08090a,0 4px 9px rgba(0,0,0,.5)}
+.disp{height:138px;border-radius:11px;padding:8px 10px 9px;background:linear-gradient(180deg,#eaf4e9 0%,var(--lcd) 48%,#c8d8ca 100%);box-shadow:inset 0 0 0 2px rgba(17,24,19,.7),inset 0 -8px 18px rgba(25,62,35,.09);font-family:"Menlo","SF Mono","Courier New",monospace;color:var(--ink);overflow:hidden}
+.disp-status{height:15px;display:flex;gap:8px;align-items:center;font-size:9px;color:#476254}
+.disp-status span{min-width:12px}
+.disp-body{height:105px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+.disp-body.off{display:none}
+.disp-expr{min-height:34px;text-align:left;font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#152017}
+.disp-result{min-height:48px;text-align:right;font-size:32px;line-height:1.04;letter-spacing:0;color:#101915;overflow:hidden;text-overflow:ellipsis}
+.natural-frac{display:inline-grid;grid-template-rows:auto 2px auto;align-items:center;justify-items:center;min-width:62px;vertical-align:middle;color:#101915}
+.natural-frac .num,.natural-frac .den{min-width:42px;min-height:20px;padding:0 5px;text-align:center;line-height:1.05}
+.natural-frac .bar{width:100%;height:2px;background:#101915}
+.natural-frac .focus{background:rgba(16,25,21,.14);outline:1px solid #101915}
+.disp-expr .natural-frac{font-size:22px;margin-top:2px}
+.disp-result .natural-frac{font-size:24px;margin-top:1px}
+.template-line{display:flex;align-items:center;gap:6px;height:68px}
+.cursor-mark{font-size:13px;align-self:flex-start;margin-top:8px}
+.lcd-menu{height:105px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px 8px;align-content:center}
+.lcd-menu.off{display:none}
+.menu-btn{border:0;background:transparent;height:45px;position:relative;color:#101915;cursor:pointer;font-family:inherit;text-align:left;padding:0 2px 0 0}
+.menu-btn:active{transform:translateY(1px)}
+.menu-btn.active-mode .iconbox{background:#101915;color:#e4f0e3}
+.iconbox{height:29px;border:2px solid #101915;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;background:rgba(255,255,255,.08)}
+.menu-label{display:block;font-size:14px;margin-top:1px;font-weight:800;white-space:nowrap}
+.menu-index{position:absolute;right:2px;bottom:12px;font-size:12px;font-weight:800}
+.body{padding-top:13px}
+.top-keys{display:grid;grid-template-columns:56px 56px 1fr 56px 56px;gap:8px;align-items:center;margin-bottom:9px}
+.nav-pad{height:80px;position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px}
+.nav-pad:before{content:"";position:absolute;inset:14px;border-radius:20px;background:linear-gradient(145deg,#787b82,#15161a 48%,#6f727a);box-shadow:inset 0 0 0 2px #060607}
+.nav-pad .btn{height:auto;z-index:1;border-radius:12px}
+.nav-pad .up{grid-column:2;grid-row:1}.nav-pad .left{grid-column:1;grid-row:2}.nav-pad .ok{grid-column:2;grid-row:2}.nav-pad .right{grid-column:3;grid-row:2}.nav-pad .down{grid-column:2;grid-row:3}
+.row{display:grid;gap:7px;margin-bottom:7px}
+.row.fn6{grid-template-columns:repeat(6,1fr)}
+.row.num5{grid-template-columns:repeat(5,1fr)}
+.btn{height:43px;border:0;border-radius:8px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;font-size:15px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;line-height:1;transition:filter .08s,transform .06s;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 5px rgba(0,0,0,.35),0 2px 2px rgba(0,0,0,.45)}
+.btn:active{filter:brightness(1.18);transform:translateY(1px)}
+.btn .shift{position:absolute;top:-13px;left:0;right:0;text-align:center;color:var(--shift);font-size:9px;font-weight:700;text-shadow:0 1px 0 #000;pointer-events:none}
+.btn .alpha{position:absolute;bottom:-10px;left:0;right:0;text-align:center;color:var(--alpha);font-size:9px;font-weight:700;text-shadow:0 1px 0 #000;pointer-events:none}
+.btn .lbl{font-size:15px}
+.btn.round{height:38px;width:42px;border-radius:22px;justify-self:center;background:radial-gradient(circle at 32% 24%,#fafafa,#8c8e95 40%,#2d2e34 70%,#111);color:#111}
+.btn.dark{background:linear-gradient(#4f5158,#25272d);color:#f4f4f5}
+.btn.fn{background:linear-gradient(#3e4149,#1e2026);color:#f1f2f4}
+.btn.tri{background:linear-gradient(#3a3d45,#1b1d22);color:#f2f2f3}
+.btn.num{height:48px;background:linear-gradient(#f7f8fa,#cdd2d9 58%,#9ba1aa);color:#17191d;font-size:26px}
+.btn.op{height:48px;background:linear-gradient(#f6f7f9,#c5c9d0 60%,#878d97);color:#111;font-size:28px}
+.btn.del,.btn.ac{height:48px;background:linear-gradient(#1d75c9,#063d84);color:#fff;font-size:20px}
+.btn.eq{height:48px;background:linear-gradient(#efefef,#bbbfc7 60%,#7c828d);color:#111;font-size:23px}
+.btn.menu{background:linear-gradient(#50535b,#262930);color:#fff}
+.btn.active{outline:2px solid #f5f5f5;outline-offset:2px}
+.sub-caption{display:flex;justify-content:space-between;margin:2px 4px 7px;color:#b59b38;font-size:10px;font-weight:700}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:99;justify-content:center;align-items:center}
+.modal-bg.on{display:flex}
+.modal{background:linear-gradient(180deg,#e5f0e4,#c9d9ca);border:3px solid #1a241d;border-radius:8px;padding:14px;max-width:360px;width:92%;box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:"Menlo","SF Mono","Courier New",monospace;color:#101915}
+.modal h3{font-size:16px;margin-bottom:10px;text-align:left}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.mbtn{background:#101915;color:#e4f0e3;border:none;border-radius:4px;padding:9px 4px;font-size:11px;cursor:pointer;text-align:center;font-family:inherit}
+.mbtn:hover{filter:brightness(1.25)}
+.mbtn .sub{font-size:9px;color:#bdd0c0;display:block;margin-top:3px}
+.mbtn-close{display:block;margin:10px auto 0;background:#24402f;color:#fff;border:none;border-radius:4px;padding:7px 22px;cursor:pointer;font-size:12px}
+.mrow{display:flex;gap:4px;margin-bottom:4px;justify-content:center}
+.minp{width:62px;padding:4px;font-size:12px;text-align:center;border:1px solid #657468;border-radius:3px;background:#f7fbf6}
+.msave{width:100%;padding:8px;background:#24402f;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;margin-top:7px}
+.m-op-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:7px}
+.m-op{background:#101915;color:#e4f0e3;border:none;border-radius:4px;padding:7px 10px;font-size:11px;cursor:pointer}
+.eq-row{display:flex;gap:4px;align-items:center;justify-content:center;margin-bottom:5px}
+.eq-lbl{font-size:10px;color:#203426;width:18px;text-align:right}
+.eq-inp{width:54px;padding:4px;font-size:12px;text-align:center;border:1px solid #657468;border-radius:3px;background:#f7fbf6}
+.eq-solve{width:100%;padding:8px;background:#24402f;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;margin-top:7px}
+.eq-res{margin-top:8px;font-size:13px;color:#101915;text-align:center}
+.stat-table{width:100%;border-collapse:collapse;margin:6px 0}
+.stat-table th,.stat-table td{border:1px solid #657468;padding:3px 4px;font-size:11px;text-align:center}
+.stat-table th{background:#101915;color:#e4f0e3}
+.stat-table input{width:100%;border:none;text-align:center;font-size:11px;padding:3px;background:#f7fbf6}
+.stat-add{background:#24402f;color:#fff;border:none;border-radius:4px;padding:5px 10px;font-size:11px;cursor:pointer;margin:4px 2px}
+.stat-res{margin-top:6px;font-size:11px;color:#101915;line-height:1.55}
+</style>
+</head>
+<body>
+<div class="fit-wrap">
+<div class="calc">
+<div class="top-frame">
+  <div class="brand-row">
+    <div>
+      <span class="brand-casio">991Calc</span>
+      <span class="brand-model">Scientific 991</span>
+      <span class="classwiz">FOR MACOS</span>
+    </div>
+    <div class="solar" aria-hidden="true"></div>
+    <div class="seal" aria-hidden="true"></div>
+  </div>
+  <div class="disp-frame">
+    <div class="disp">
+      <div class="disp-status">
+        <span id="s-shift">S</span>
+        <span id="s-alpha">A</span>
+        <span id="s-mem">M</span>
+        <span id="s-mode"></span>
+        <span id="s-ang">D</span>
+        <span id="s-fix"></span>
+      </div>
+      <div class="lcd-menu" id="menuBar">
+        <button class="menu-btn active-mode" onclick="C.menu(0)"><span class="iconbox">×÷<br>+−</span><span class="menu-index">1</span><span class="menu-label">计算</span></button>
+        <button class="menu-btn" onclick="C.menu(1)"><span class="iconbox">𝒊∠</span><span class="menu-index">2</span><span class="menu-label">复数</span></button>
+        <button class="menu-btn" onclick="C.menu(2)"><span class="iconbox">2 8<br>10 16</span><span class="menu-index">3</span><span class="menu-label">基数</span></button>
+        <button class="menu-btn" onclick="C.menu(3)"><span class="iconbox">[▦]</span><span class="menu-index">4</span><span class="menu-label">矩阵</span></button>
+        <button class="menu-btn" onclick="C.menu(4)"><span class="iconbox">↗↙</span><span class="menu-index">5</span><span class="menu-label">向量</span></button>
+        <button class="menu-btn" onclick="C.menu(5)"><span class="iconbox">▥▥</span><span class="menu-index">6</span><span class="menu-label">统计</span></button>
+        <button class="menu-btn" onclick="C.menu(6)"><span class="iconbox">▦</span><span class="menu-index">7</span><span class="menu-label">表格</span></button>
+        <button class="menu-btn" onclick="C.menu(7)"><span class="iconbox">x y<br>= 0</span><span class="menu-index">8</span><span class="menu-label">方程</span></button>
+      </div>
+      <div class="disp-body" id="calcScreen">
+        <div class="disp-expr" id="d-expr"></div>
+        <div class="disp-result" id="d-res">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="body">
+  <div class="top-keys">
+    <button class="btn round" id="btn-shift" onclick="C.key('SHIFT')"><span class="shift">SHIFT</span></button>
+    <button class="btn round" id="btn-alpha" onclick="C.key('ALPHA')"><span class="alpha">ALPHA</span></button>
+    <div class="nav-pad">
+      <button class="btn dark up" onclick="C.key('↑')">▲</button>
+      <button class="btn dark left" onclick="C.key('←')">◀</button>
+      <button class="btn dark ok" onclick="C.key('MENU')">●</button>
+      <button class="btn dark right" onclick="C.key('→')">▶</button>
+      <button class="btn dark down" onclick="C.key('↓')">▼</button>
+    </div>
+    <button class="btn round" onclick="C.key('MENU')"><span class="shift">菜单</span></button>
+    <button class="btn round" onclick="C.key('AC')"><span class="shift">开机</span></button>
+  </div>
+
+  <div class="sub-caption"><span>SHIFT</span><span>ALPHA</span><span>菜单 设置</span><span>开机</span></div>
+
+  <div class="row fn6">
+    <button class="btn menu" onclick="C.key('MODE')"><span class="shift">选项</span><span class="lbl">OPTN</span></button>
+    <button class="btn menu" onclick="C.key('M1')"><span class="shift">SOLVE</span><span class="lbl">CALC</span></button>
+    <button class="btn fn" onclick="C.key('frac')"><span class="shift">a b/c</span><span class="lbl">□/□</span></button>
+    <button class="btn fn" onclick="C.key('x2')"><span class="shift">√</span><span class="lbl">x²</span></button>
+    <button class="btn fn" onclick="C.key('pow')"><span class="shift">ˣ√</span><span class="lbl">x^□</span></button>
+    <button class="btn fn" onclick="C.key('logab')"><span class="shift">d/dx</span><span class="lbl">log□</span></button>
+  </div>
+
+  <div class="row fn6">
+    <button class="btn fn" onclick="C.key('x!')"><span class="shift">Abs</span><span class="alpha">A</span><span class="lbl">x!</span></button>
+    <button class="btn fn" onclick="C.key('nrt')"><span class="shift">∛</span><span class="lbl">ⁿ√</span></button>
+    <button class="btn fn" onclick="C.key('xinv')"><span class="shift">x³</span><span class="lbl">x⁻¹</span></button>
+    <button class="btn tri" onclick="C.key('sin')"><span class="shift">sin⁻¹</span><span class="alpha">D</span><span class="lbl">sin</span></button>
+    <button class="btn tri" onclick="C.key('cos')"><span class="shift">cos⁻¹</span><span class="alpha">E</span><span class="lbl">cos</span></button>
+    <button class="btn tri" onclick="C.key('tan')"><span class="shift">tan⁻¹</span><span class="alpha">F</span><span class="lbl">tan</span></button>
+  </div>
+
+  <div class="row fn6">
+    <button class="btn fn" onclick="C.key('RCL')"><span class="shift">STO</span><span class="lbl">RCL</span></button>
+    <button class="btn fn" onclick="C.key('ENG')"><span class="shift">←ENG</span><span class="lbl">ENG</span></button>
+    <button class="btn fn" onclick="C.key('(')"><span class="shift">Ran#</span><span class="lbl">(</span></button>
+    <button class="btn fn" onclick="C.key(')')"><span class="shift">DRG▶</span><span class="lbl">)</span></button>
+    <button class="btn fn" onclick="C.key('SD')"><span class="shift">a b/c</span><span class="lbl">S⇔D</span></button>
+    <button class="btn fn" onclick="C.key('M+')"><span class="shift">M−</span><span class="lbl">M+</span></button>
+  </div>
+
+  <div class="row fn6">
+    <button class="btn fn" onclick="C.key('NEG')"><span class="shift">(-)</span><span class="lbl">(−)</span></button>
+    <button class="btn fn" onclick="C.key('nPr')"><span class="shift">nCr</span><span class="lbl">nPr</span></button>
+    <button class="btn fn" onclick="C.key('Rec')"><span class="shift">Pol(</span><span class="lbl">Rec(</span></button>
+    <button class="btn fn" onclick="C.key('log')"><span class="shift">10ˣ</span><span class="lbl">log</span></button>
+    <button class="btn fn" onclick="C.key('ln')"><span class="shift">eˣ</span><span class="lbl">ln</span></button>
+    <button class="btn fn" onclick="C.key('i')"><span class="shift">∠</span><span class="lbl" style="color:#55d7f1">𝒊</span></button>
+  </div>
+
+  <div class="row num5">
+    <button class="btn num" onclick="C.key('7')">7</button>
+    <button class="btn num" onclick="C.key('8')">8</button>
+    <button class="btn num" onclick="C.key('9')">9</button>
+    <button class="btn del" onclick="C.key('DEL')"><span class="shift">INS</span>DEL</button>
+    <button class="btn ac" onclick="C.key('AC')">AC</button>
+  </div>
+  <div class="row num5">
+    <button class="btn num" onclick="C.key('4')">4</button>
+    <button class="btn num" onclick="C.key('5')">5</button>
+    <button class="btn num" onclick="C.key('6')">6</button>
+    <button class="btn op" onclick="C.key('×')">×</button>
+    <button class="btn op" onclick="C.key('÷')">÷</button>
+  </div>
+  <div class="row num5">
+    <button class="btn num" onclick="C.key('1')">1</button>
+    <button class="btn num" onclick="C.key('2')">2</button>
+    <button class="btn num" onclick="C.key('3')">3</button>
+    <button class="btn op" onclick="C.key('+')">+</button>
+    <button class="btn op" onclick="C.key('−')">−</button>
+  </div>
+  <div class="row num5">
+    <button class="btn num" onclick="C.key('0')">0</button>
+    <button class="btn num" onclick="C.key('.')">.</button>
+    <button class="btn num" onclick="C.key('EXP')"><span class="shift">π</span><span class="lbl">×10ˣ</span></button>
+    <button class="btn eq" onclick="C.key('Ans')"><span class="shift">Ran#</span><span class="lbl">Ans</span></button>
+    <button class="btn eq" onclick="C.key('=')"><span class="shift">%</span>=</button>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- MODE MODAL -->
+<div class="modal-bg" id="modModal">
+<div class="modal">
+<h3>选择模式</h3>
+<div class="mgrid">
+  <button class="mbtn" onclick="C.setMode('COMP')">COMP<span class="sub">基本计算</span></button>
+  <button class="mbtn" onclick="C.setMode('CMPLX')">CMPLX<span class="sub">复数</span></button>
+  <button class="mbtn" onclick="C.setMode('STAT')">STAT<span class="sub">统计</span></button>
+  <button class="mbtn" onclick="C.setMode('TABLE')">TABLE<span class="sub">函数表</span></button>
+  <button class="mbtn" onclick="C.setMode('EQN')">EQN<span class="sub">方程</span></button>
+  <button class="mbtn" onclick="C.setMode('MATRIX')">MATRIX<span class="sub">矩阵</span></button>
+  <button class="mbtn" onclick="C.setMode('VECTOR')">VECTOR<span class="sub">向量</span></button>
+  <button class="mbtn" onclick="C.setMode('BASE')">BASE-N<span class="sub">进制</span></button>
+  <button class="mbtn" onclick="C.setMode('INEQ')">INEQ<span class="sub">不等式</span></button>
+  <button class="mbtn" onclick="C.setMode('RATIO')">RATIO<span class="sub">比例</span></button>
+  <button class="mbtn" onclick="C.setMode('VERIFY')">VERIFY<span class="sub">验证</span></button>
+  <button class="mbtn" onclick="C.setMode('SIMULT')">SIMULT<span class="sub">方程组</span></button>
+</div>
+<button class="mbtn-close" onclick="C.closeModal('modModal')">关闭</button>
+</div>
+</div>
+
+<!-- SETUP MODAL -->
+<div class="modal-bg" id="setModal">
+<div class="modal">
+<h3>功能设定</h3>
+<div class="mgrid">
+  <button class="mbtn" onclick="C.setAng('DEG')">Deg<span class="sub">角度</span></button>
+  <button class="mbtn" onclick="C.setAng('RAD')">Rad<span class="sub">弧度</span></button>
+  <button class="mbtn" onclick="C.setAng('GRA')">Gra<span class="sub">梯度</span></button>
+  <button class="mbtn" onclick="C.setFix(-1)">Norm<span class="sub">常规</span></button>
+  <button class="mbtn" onclick="C.setFix(0)">Fix 0<span class="sub">0位小数</span></button>
+  <button class="mbtn" onclick="C.setFix(2)">Fix 2<span class="sub">2位小数</span></button>
+  <button class="mbtn" onclick="C.setFix(4)">Fix 4<span class="sub">4位小数</span></button>
+  <button class="mbtn" onclick="C.setFix(6)">Fix 6<span class="sub">6位小数</span></button>
+  <button class="mbtn" onclick="C.setFix(-2)">SCI<span class="sub">科学记数</span></button>
+</div>
+<button class="mbtn-close" onclick="C.closeModal('setModal')">关闭</button>
+</div>
+</div>
+
+<!-- GENERIC WORK MODAL -->
+<div class="modal-bg" id="workModal">
+<div class="modal" id="workContent"></div>
+</div>
+
+<script>
+class Calc{
+constructor(){
+  this.mode='COMP';this.ang='DEG';this.fix=-1;
+  this.buf='';this.expr='';this.res='0';this.isNew=true;
+  this.ans=0;this.mem=0;
+  this.shift=false;this.alpha=false;
+  this.showMenu=true;
+  this.template=null;this.resHtml='';
+  this.mats={A:this.newMat(3,3),B:this.newMat(3,3),C:this.newMat(3,3),D:this.newMat(3,3)};
+  this.vecs={A:[0,0,0],B:[0,0,0],C:[0,0,0],D:[0,0,0]};
+  this.statData=[];this.statData2=[];
+  this.upd();
+}
+newMat(r,c){let m=[];for(let i=0;i<r;i++){m[i]=[];for(let j=0;j<c;j++)m[i][j]=(i===j)?1:0;}return m;}
+//── display ──
+upd(){
+  const ex=document.getElementById('d-expr'),re=document.getElementById('d-res');
+  if(this.template){ex.innerHTML=this.templateHtml();re.textContent='';}
+  else{ex.textContent=this.expr;}
+  if(!this.template){
+    if(this.resHtml)re.innerHTML=this.resHtml;
+    else re.textContent=this.res;
+  }
+  document.getElementById('s-shift').style.fontWeight=this.shift?'800':'400';
+  document.getElementById('s-shift').style.color=this.shift?'#222':'#7a8a6a';
+  document.getElementById('s-alpha').style.fontWeight=this.alpha?'800':'400';
+  document.getElementById('s-alpha').style.color=this.alpha?'#222':'#7a8a6a';
+  document.getElementById('s-mem').style.fontWeight=this.mem!==0?'800':'400';
+  document.getElementById('s-mem').style.color=this.mem!==0?'#222':'#7a8a6a';
+  document.getElementById('s-ang').textContent=this.ang==='DEG'?'D':this.ang==='RAD'?'R':'G';
+  document.getElementById('s-fix').textContent=this.fix>=0?'Fix':'';
+  document.getElementById('s-mode').textContent=this.mode;
+  document.getElementById('menuBar').classList.toggle('off',!this.showMenu);
+  document.getElementById('calcScreen').classList.toggle('off',this.showMenu);
+  // menu bar highlight
+  const idx=['COMP','CMPLX','BASE','MATRIX','VECTOR','STAT','TABLE','EQN'].indexOf(this.mode);
+  document.querySelectorAll('.menu-btn').forEach((b,i)=>{
+    b.classList.toggle('active-mode',i===idx);
+  });
+  // shift/alpha buttons
+  document.getElementById('btn-shift').style.outline=this.shift?'2px solid #fff':'none';
+  document.getElementById('btn-alpha').style.outline=this.alpha?'2px solid #fff':'none';
+}
+fmt(v){
+  if(typeof v!=='number'||isNaN(v))return'Math ERROR';
+  if(!isFinite(v))return v>0?'∞':'-∞';
+  if(this.fix>=0)return v.toFixed(this.fix);
+  if(Math.abs(v)<1e-14)return'0';
+  if(Math.abs(v)>=1e10||(Math.abs(v)<1e-4&&v!==0))return v.toExponential(6);
+  return parseFloat(v.toPrecision(10)).toString();
+}
+//── menu bar ──
+menu(i){
+  const modes=['COMP','CMPLX','BASE','MATRIX','VECTOR','STAT','TABLE','EQN'];
+  this.setMode(modes[i]);
+}
+showMainMenu(){this.showMenu=true;this.upd();}
+showCalcScreen(){this.showMenu=false;this.upd();}
+//── key handler ──
+key(k){
+  let sk=this.shift?'S_'+k:k;
+  this.shift=false;this.alpha=false;
+  document.getElementById('btn-shift').style.outline='none';
+  document.getElementById('btn-alpha').style.outline='none';
+
+  if(k==='SHIFT'){this.shift=true;this.upd();return;}
+  if(k==='ALPHA'){this.alpha=true;this.upd();return;}
+  if(k==='MENU'){this.showMainMenu();return;}
+  if(this.template){this.showCalcScreen();this.templateKey(k,sk);return;}
+  if(/^[0-9.]$/.test(k)||['+','−','×','÷','=','DEL','AC','Ans','EXP','i','sin','cos','tan','log','ln','x2','pow','xinv','nrt','frac','NEG','SD','ENG','M+','RCL','x!','nPr','Rec','(',')'].includes(k))this.showCalcScreen();
+
+  // digits
+  if(/^[0-9.]$/.test(k)){
+    this.resHtml='';
+    if(this.isNew){this.buf=k==='.'?'0.':k;this.isNew=false;}
+    else{if(k==='.'&&this.buf.includes('.'))return;this.buf+=k;}
+    this.res=this.buf;this.upd();return;
+  }
+  // operators
+  if(['+','−','×','÷'].includes(k)){
+    this.resHtml='';
+    this.expr+=(this.isNew?this.res:this.buf)+' '+k+' ';
+    this.isNew=true;this.upd();return;
+  }
+  // equals
+  if(k==='=' || sk==='S_='){this.calc(sk==='S_=');return;}
+  // AC
+  if(k==='AC'){this.expr='';this.res='0';this.resHtml='';this.buf='';this.template=null;this.isNew=true;this.upd();return;}
+  // DEL
+  if(k==='DEL'||k==='DEL2'){
+    if(!this.isNew&&this.buf.length>0){this.buf=this.buf.slice(0,-1);this.res=this.buf||'0';}
+    this.upd();return;
+  }
+  // SHIFT / ALPHA
+  // MODE / SETUP
+  if(k==='MODE'){if(sk==='S_MODE'){document.getElementById('setModal').classList.add('on');}else{document.getElementById('modModal').classList.add('on');}return;}
+  // trig
+  for(let t of['sin','cos','tan']){
+    if(k===t||sk==='S_'+t){
+      let fn=sk==='S_'+t?t+'⁻¹(':t+'(';
+      this.ins(fn);return;
+    }
+  }
+  // log / ln
+  if(k==='log'||sk==='S_log'){this.ins(sk==='S_log'?'10^(':this.mode==='CMPLX'?'log(':this.mode==='CMPLX'?'log(':'log(');return;}
+  if(k==='ln'||sk==='S_ln'){this.ins(sk==='S_ln'?'e^(':this.mode==='CMPLX'?'ln(':'ln(');return;}
+  // x² / √
+  if(k==='x2'||sk==='S_x2'){
+    if(sk==='S_x2'){this.ins('√(');}
+    else{this.expr+=(this.isNew?this.res:this.buf)+'²';this.isNew=true;this.quick('sqr');}
+    return;
+  }
+  // power
+  if(k==='pow'){this.expr+=(this.isNew?this.res:this.buf)+'^';this.isNew=false;this.buf='';this.upd();return;}
+  // x⁻¹ / x³
+  if(k==='xinv'||sk==='S_xinv'){
+    let op=sk==='S_xinv'?'³':'⁻¹';this.expr+=(this.isNew?this.res:this.buf)+op;
+    this.isNew=true;this.quick(sk==='S_xinv'?'cube':'inv');return;
+  }
+  // nth root / cube root
+  if(k==='nrt'||sk==='S_nrt'){this.ins(sk==='S_nrt'?'∛(':'ⁿ√(');return;}
+  // EXP / π
+  if(k==='EXP'||sk==='S_EXP'){
+    if(sk==='S_EXP'){this.ins(Math.PI);}
+    else{this.expr+=(this.isNew?this.res:this.buf)+'×10^';this.isNew=false;this.buf='';}
+    this.upd();return;
+  }
+  // parens
+  if(k==='('||sk==='S_('){
+    if(sk==='S_('){this.ins(Math.random());}else{this.expr+='(';}
+    this.upd();return;
+  }
+  if(k===')'){this.expr+=(this.isNew?'':this.buf)+')';this.isNew=true;this.upd();return;}
+  // M+ / M-
+  if(k==='M+'||sk==='S_M+'){
+    let v=parseFloat(this.res)||0;this.mem+=(sk==='S_M+'?-1:1)*v;this.upd();return;
+  }
+  // RCL / STO
+  if(k==='RCL'||sk==='S_RCL'){
+    if(sk==='S_RCL'){this.mem=parseFloat(this.res)||0;}else{this.ins(this.mem);}
+    return;
+  }
+  // Ans
+  if(k==='Ans'){this.ins(this.ans);return;}
+  // x! / Abs
+  if(k==='x!'||sk==='S_x!'){
+    if(sk==='S_x!'){this.ins('abs(');}
+    else{this.expr+=(this.isNew?this.res:this.buf)+'!';this.isNew=true;this.quick('fact');}
+    return;
+  }
+  // nPr / nCr
+  if(k==='nPr'||sk==='S_nPr'){
+    this.expr+=(this.isNew?this.res:this.buf)+(sk==='S_nPr'?'C':'P');
+    this.isNew=true;this.upd();return;
+  }
+  // NEG
+  if(k==='NEG'){
+    if(!this.isNew){this.buf=this.buf.startsWith('-')?this.buf.slice(1):'-'+this.buf;this.res=this.buf;}
+    else{this.buf='-';this.res='-';this.isNew=false;}
+    this.upd();return;
+  }
+  // complex i
+  if(k==='i'){
+    if(sk==='S_i'){this.expr+=(this.isNew?this.res:this.buf)+'∠';this.buf='';this.res='∠';this.isNew=false;this.upd();return;}
+    this.buf+='𝒊';this.res=this.buf;this.isNew=false;this.upd();return;
+  }
+  // ∠
+  if(k==='∠'||sk==='S_∠'){this.expr+='∠';this.isNew=true;this.upd();return;}
+  // S⇔D
+  if(k==='SD'){this.toggleSD();return;}
+  // frac
+  if(k==='frac'){this.startFrac();return;}
+  // ENG
+  if(k==='ENG'){this.toggleENG();return;}
+  // Rec( / Pol(
+  if(k==='Rec'||sk==='S_Rec'){this.ins(sk==='S_Rec'?'Pol(':'Rec(');return;}
+  // M1/M2
+  if(k==='M1'||k==='M2'){this.ins('0');return;}
+  // hyp
+  if(k==='hyp'){this.ins('hyp(');return;}
+  // logab
+  if(k==='logab'){this.ins('log(');return;}
+}
+
+startFrac(){
+  this.template={type:'frac',num:'',den:'',focus:'num'};
+  this.expr='';this.res='';this.resHtml='';this.buf='';this.isNew=false;this.showCalcScreen();this.upd();
+}
+templateKey(k,sk){
+  const t=this.template;if(!t)return;
+  if(k==='AC'){this.template=null;this.expr='';this.res='0';this.resHtml='';this.buf='';this.isNew=true;this.upd();return;}
+  if(k==='MENU'){this.showMainMenu();return;}
+  if(k==='←'||k==='↑'){t.focus='num';this.upd();return;}
+  if(k==='→'||k==='↓'||k==='frac'){t.focus='den';this.upd();return;}
+  if(k==='DEL'){t[t.focus]=t[t.focus].slice(0,-1);this.upd();return;}
+  if(k==='='){this.evalTemplate();return;}
+  let s='';
+  if(/^[0-9.]$/.test(k))s=k;
+  else if(['+','−','×','÷','(',')'].includes(k))s=k;
+  else if(k==='NEG')s='-';
+  else if(k==='Ans')s='Ans';
+  else if(k==='EXP')s='×10^';
+  else if(k==='i')s='𝒊';
+  else if(k==='sin'||k==='cos'||k==='tan'||k==='log'||k==='ln')s=k+'(';
+  else if(k==='x2')s='²';
+  else if(k==='pow')s='^';
+  else if(k==='xinv')s='⁻¹';
+  else if(k==='S_EXP'||sk==='S_EXP')s='π';
+  if(s){t[t.focus]+=s;this.upd();}
+}
+evalTemplate(){
+  const t=this.template;if(!t)return;
+  try{
+    if(t.type==='frac'){
+      const n=this.evalE(t.num||'0'),d=this.evalE(t.den||'1');
+      if(Math.abs(d)<1e-14)throw new Error('divide');
+      const value=n/d;
+      const g=this.gcd(Math.round(Math.abs(n)),Math.round(Math.abs(d)));
+      const sn=Math.abs(n-Math.round(n))<1e-12&&Math.abs(d-Math.round(d))<1e-12?Math.round(n)/g:null;
+      const sd=sn!==null?Math.round(d)/g:null;
+      this.expr=(t.num||'0')+'/'+(t.den||'1')+' =';
+      this.res=this.fmt(value);
+      this.resHtml=sn!==null&&sd!==1?this.fracHtml(String(sn),String(sd),''):'';
+      this.ans=value;this.buf=String(value);this.isNew=true;this.template=null;this.upd();
+    }
+  }catch(e){this.template=null;this.res='Math ERROR';this.resHtml='';this.isNew=true;this.upd();}
+}
+templateHtml(){
+  const t=this.template;
+  if(!t)return'';
+  if(t.type==='frac'){
+    const n=this.esc(t.num||'□'),d=this.esc(t.den||'□');
+    const nf=t.focus==='num'?' focus':'',df=t.focus==='den'?' focus':'';
+    return `<div class="template-line">${this.fracHtml(n,d,'',nf,df)}<span class="cursor-mark">${t.focus==='num'?'分子':'分母'}</span></div>`;
+  }
+  return'';
+}
+fracHtml(n,d,extra='',numClass='',denClass=''){
+  return `<span class="natural-frac ${extra}"><span class="num${numClass}">${n}</span><span class="bar"></span><span class="den${denClass}">${d}</span></span>`;
+}
+esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+ins(v){this.resHtml='';const s=String(v);if(this.isNew){this.buf=s;this.res=s;this.isNew=false;}else{this.buf+=s;this.res=this.buf;}this.upd();}
+
+quick(t){
+  this.resHtml='';
+  const v=parseFloat(this.res)||0;let r;
+  switch(t){
+    case'sqr':r=v*v;break;case'cube':r=v*v*v;break;case'inv':r=1/v;break;
+    case'fact':r=this.fact(v);break;default:return;
+  }
+  this.ans=r;this.res=this.fmt(r);this.isNew=true;this.buf=String(r);this.upd();
+}
+
+//── calc engine ──
+calc(pct=false){
+  this.resHtml='';
+  let e=this.expr+(this.isNew?'':this.buf);
+  if(!e.trim())return;
+  try{
+    let r;
+    if(/[𝒊ij∠]/.test(e)){
+      r=this.evalCx(e);
+      this.res=typeof r==='object'?this.fmtCx(r):this.fmt(r);
+      if(typeof r==='object')this.ans=r;else this.ans=r;
+    }else{
+      let val=this.evalE(e);
+      if(pct){val=val/100*(this.ans||1);}
+      r=this.fmt(val);this.ans=val;this.res=r;
+    }
+    this.expr=e+' =';this.isNew=true;this.buf=String(this.ans);
+  }catch(err){this.res='Math ERROR';this.isNew=true;}
+  this.upd();
+}
+
+evalE(e){
+  e=e.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')
+    .replace(/²/g,'**2').replace(/³/g,'**3').replace(/⁻¹/g,'**(-1)')
+    .replace(/Ans/g,String(this.ans)).replace(/π/g,String(Math.PI));
+  while(e.includes('!')){e=e.replace(/(\d+)!/,(m,n)=>this.fact(parseInt(n)));}
+  e=e.replace(/(\d+)P(\d+)/g,(m,n,r)=>this.perm(+n,+r));
+  e=e.replace(/(\d+)C(\d+)/g,(m,n,r)=>this.comb(+n,+r));
+  e=e.replace(/\^/g,'**');
+  const am=this.ang==='DEG'?Math.PI/180:this.ang==='GRA'?Math.PI/200:1;
+  const ad=this.ang==='DEG'?180/Math.PI:this.ang==='GRA'?200/Math.PI:1;
+  // recursive function eval
+  const evalFn=(s)=>{
+    s=s.replace(/sin⁻¹\(([^()]*)\)/g,(_,x)=>Math.asin(evalFn(x))*ad);
+    s=s.replace(/cos⁻¹\(([^()]*)\)/g,(_,x)=>Math.acos(evalFn(x))*ad);
+    s=s.replace(/tan⁻¹\(([^()]*)\)/g,(_,x)=>Math.atan(evalFn(x))*ad);
+    s=s.replace(/sin\(([^()]*)\)/g,(_,x)=>Math.sin(evalFn(x)*am));
+    s=s.replace(/cos\(([^()]*)\)/g,(_,x)=>Math.cos(evalFn(x)*am));
+    s=s.replace(/tan\(([^()]*)\)/g,(_,x)=>Math.tan(evalFn(x)*am));
+    s=s.replace(/log\(([^()]*)\)/g,(_,x)=>Math.log10(evalFn(x)));
+    s=s.replace(/ln\(([^()]*)\)/g,(_,x)=>Math.log(evalFn(x)));
+    s=s.replace(/e\^\(([^()]*)\)/g,(_,x)=>Math.exp(evalFn(x)));
+    s=s.replace(/10\^\(([^()]*)\)/g,(_,x)=>Math.pow(10,evalFn(x)));
+    s=s.replace(/√\(([^()]*)\)/g,(_,x)=>Math.sqrt(evalFn(x)));
+    s=s.replace(/∛\(([^()]*)\)/g,(_,x)=>Math.cbrt(evalFn(x)));
+    s=s.replace(/abs\(([^()]*)\)/g,(_,x)=>Math.abs(evalFn(x)));
+    s=s.replace(/frac\(([^()]*)\)/g,(_,x)=>{const v=evalFn(x);return v-Math.floor(v);});
+    return s;
+  };
+  e=evalFn(e);
+  return new Function('return '+e)();
+}
+
+evalCx(e){
+  e=e.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')
+    .replace(/²/g,'**2').replace(/³/g,'**3').replace(/⁻¹/g,'**(-1)')
+    .replace(/\^/g,'**').replace(/𝒊/g,'i').replace(/π/g,String(Math.PI));
+  if(typeof this.ans==='object')e=e.replace(/Ans/g,`(${this.ans.re}${this.ans.im<0?'':'+'}${this.ans.im}i)`);
+  else e=e.replace(/Ans/g,String(this.ans));
+  e=e.replace(/\s+/g,'');
+  const tokens=this.cxTokens(e);
+  const prec={'+':1,'-':1,'*':2,'/':2,'∠':3,'**':4};
+  const right={'**':true};
+  const out=[],ops=[];
+  let prev='op';
+  for(let t of tokens){
+    if(t.type==='num'||t.type==='i'){out.push(t);prev='num';continue;}
+    if(t.type==='fn'){ops.push(t);prev='op';continue;}
+    if(t.value==='('){ops.push(t);prev='op';continue;}
+    if(t.value===')'){
+      while(ops.length&&ops[ops.length-1].value!=='(')out.push(ops.pop());
+      if(!ops.length)throw new Error('paren');
+      ops.pop();
+      if(ops.length&&ops[ops.length-1].type==='fn')out.push(ops.pop());
+      prev='num';continue;
+    }
+    if(t.type==='op'){
+      if((t.value==='+'||t.value==='-')&&prev==='op'){
+        out.push({type:'num',value:0});
+      }
+      while(ops.length&&ops[ops.length-1].type==='op'){
+        const a=t.value,b=ops[ops.length-1].value;
+        if((right[a]&&prec[a]<prec[b])||(!right[a]&&prec[a]<=prec[b]))out.push(ops.pop());
+        else break;
+      }
+      ops.push(t);prev='op';
+    }
+  }
+  while(ops.length){const op=ops.pop();if(op.value==='(')throw new Error('paren');out.push(op);}
+  const st=[];
+  for(let t of out){
+    if(t.type==='num')st.push({re:t.value,im:0});
+    else if(t.type==='i')st.push({re:0,im:t.value});
+    else if(t.type==='fn'){
+      const a=st.pop();st.push(this.cxFn(t.value,a));
+    }else if(t.type==='op'){
+      const b=st.pop(),a=st.pop();
+      if(!a||!b)throw new Error('operand');
+      st.push(this.cxOp(t.value,a,b));
+    }
+  }
+  if(st.length!==1)throw new Error('expr');
+  return st[0];
+}
+
+cxTokens(s){
+  const r=[];let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(/[0-9.]/.test(ch)){
+      const m=s.slice(i).match(/^\d*\.?\d+(?:e[+\-]?\d+)?/i);
+      r.push({type:'num',value:+m[0]});i+=m[0].length;continue;
+    }
+    if(ch==='i'){let mul=1;if(r.length&&r[r.length-1].type==='num'){mul=r.pop().value;}r.push({type:'i',value:mul});i++;continue;}
+    if(s.slice(i,i+2)==='**'){r.push({type:'op',value:'**'});i+=2;continue;}
+    if('+-*/∠'.includes(ch)){r.push({type:'op',value:ch});i++;continue;}
+    if(ch==='('||ch===')'){r.push({type:'paren',value:ch});i++;continue;}
+    const fn=s.slice(i).match(/^(abs|arg|conj|re|im|sqrt|ln|log|sin|cos|tan)/i);
+    if(fn){r.push({type:'fn',value:fn[1].toLowerCase()});i+=fn[1].length;continue;}
+    throw new Error('token');
+  }
+  return r;
+}
+cxOp(op,a,b){
+  if(op==='+')return{re:a.re+b.re,im:a.im+b.im};
+  if(op==='-')return{re:a.re-b.re,im:a.im-b.im};
+  if(op==='*')return{re:a.re*b.re-a.im*b.im,im:a.re*b.im+a.im*b.re};
+  if(op==='/'){const d=b.re*b.re+b.im*b.im;if(Math.abs(d)<1e-14)throw new Error('divide');return{re:(a.re*b.re+a.im*b.im)/d,im:(a.im*b.re-a.re*b.im)/d};}
+  if(op==='∠'){const th=this.ang==='DEG'?b.re*Math.PI/180:this.ang==='GRA'?b.re*Math.PI/200:b.re;return{re:a.re*Math.cos(th),im:a.re*Math.sin(th)};}
+  if(op==='**'){
+    if(Math.abs(b.im)>1e-14)throw new Error('complex power');
+    const rr=Math.hypot(a.re,a.im),tt=Math.atan2(a.im,a.re),p=b.re;
+    return{re:Math.pow(rr,p)*Math.cos(tt*p),im:Math.pow(rr,p)*Math.sin(tt*p)};
+  }
+  throw new Error('op');
+}
+cxFn(fn,a){
+  const r=Math.hypot(a.re,a.im),th=Math.atan2(a.im,a.re);
+  if(fn==='abs')return{re:r,im:0};
+  if(fn==='arg')return{re:this.ang==='DEG'?th*180/Math.PI:this.ang==='GRA'?th*200/Math.PI:th,im:0};
+  if(fn==='conj')return{re:a.re,im:-a.im};
+  if(fn==='re')return{re:a.re,im:0};
+  if(fn==='im')return{re:a.im,im:0};
+  if(fn==='sqrt')return{re:Math.sqrt(r)*Math.cos(th/2),im:Math.sqrt(r)*Math.sin(th/2)};
+  if(fn==='ln')return{re:Math.log(r),im:th};
+  if(fn==='log')return{re:Math.log10(r),im:th/Math.LN10};
+  const z=a,rad=this.ang==='DEG'?Math.PI/180:this.ang==='GRA'?Math.PI/200:1;
+  const x={re:z.re*rad,im:z.im*rad};
+  if(fn==='sin')return{re:Math.sin(x.re)*Math.cosh(x.im),im:Math.cos(x.re)*Math.sinh(x.im)};
+  if(fn==='cos')return{re:Math.cos(x.re)*Math.cosh(x.im),im:-Math.sin(x.re)*Math.sinh(x.im)};
+  if(fn==='tan'){return this.cxOp('/',this.cxFn('sin',z),this.cxFn('cos',z));}
+  throw new Error('fn');
+}
+
+fmtCx(c){
+  if(isNaN(c.re)||isNaN(c.im))return'Math ERROR';
+  const re=+c.re.toFixed(10),im=+c.im.toFixed(10);
+  if(im===0)return this.fmt(re);
+  if(re===0)return(im<0?'-':'')+this.fmt(Math.abs(im))+'𝒊';
+  return this.fmt(re)+(im<0?' - ':' + ')+this.fmt(Math.abs(im))+'𝒊';
+}
+
+//── matrix ──
+showMat(name){
+  const m=this.mats[name],W=document.getElementById('workContent');
+  let h=`<h3>矩阵 ${name} (${m.length}×${m[0].length})</h3>`;
+  h+='<div id="mat-edit">';
+  for(let i=0;i<m.length;i++){h+='<div class="mrow">';for(let j=0;j<m[i].length;j++){h+=`<input class="minp" id="me_${i}_${j}" value="${m[i][j]}">`;}h+='</div>';}
+  h+='</div>';
+  h+='<div class="m-op-row">';
+  h+=`<button class="m-op" onclick="C.matResize('${name}',1)">+行</button>`;
+  h+=`<button class="m-op" onclick="C.matResize('${name}',-1)">-行</button>`;
+  h+=`<button class="m-op" onclick="C.matSave('${name}')">保存</button>`;
+  h+='</div>';
+  h+=`<button class="mbtn-close" onclick="C.closeModal('workModal')">关闭</button>`;
+  W.innerHTML=h;document.getElementById('workModal').classList.add('on');
+}
+matResize(name,d){
+  const m=this.mats[name];
+  if(d>0){m.push(new Array(m[0].length).fill(0));}else if(m.length>1){m.pop();}
+  this.showMat(name);
+}
+matSave(name){
+  const m=this.mats[name];
+  for(let i=0;i<m.length;i++)for(let j=0;j<m[i].length;j++){const el=document.getElementById(`me_${i}_${j}`);if(el)m[i][j]=+el.value||0;}
+  this.closeModal('workModal');
+}
+matOp(op){
+  try{
+    const A=this.mats.A,B=this.mats.B,r=this.matResult;
+    switch(op){
+      case'det':{const d=this.matDet(A);this.res='det(A)='+this.fmt(d);this.ans=d;break;}
+      case'inv':{const i=this.matInv(A);this.res='A⁻¹='+this.matStr(i);this.ans=i;break;}
+      case'T':{const t=this.matT(A);this.res='Aᵀ='+this.matStr(t);this.ans=t;break;}
+      case'A+B':{if(A.length!==B.length||A[0].length!==B[0].length)throw new Error();const r=A.map((rw,i)=>rw.map((v,j)=>v+B[i][j]));this.res='A+B='+this.matStr(r);this.ans=r;break;}
+      case'A-B':{const r=A.map((rw,i)=>rw.map((v,j)=>v-B[i][j]));this.res='A-B='+this.matStr(r);this.ans=r;break;}
+      case'A×B':{if(A[0].length!==B.length)throw new Error();const r=this.matMul(A,B);this.res='A×B='+this.matStr(r);this.ans=r;break;}
+    }
+  }catch(e){this.res='Math ERROR';}
+  this.isNew=true;this.upd();this.closeModal('workModal');
+}
+matDet(m){const n=m.length;if(n===1)return m[0][0];if(n===2)return m[0][0]*m[1][1]-m[0][1]*m[1][0];let d=0;for(let j=0;j<n;j++){const mn=m.slice(1).map(r=>r.filter((_,k)=>k!==j));d+=((-1)**j)*m[0][j]*this.matDet(mn);}return d;}
+matInv(m){const n=m.length,d=this.matDet(m);if(Math.abs(d)<1e-10)throw new Error();
+  if(n===2)return[[m[1][1]/d,-m[0][1]/d],[-m[1][0]/d,m[0][0]/d]];
+  const a=m.map((r,i)=>[...r,...Array(n).fill(0).map((_,j)=>i===j?1:0)]);
+  for(let i=0;i<n;i++){let mx=i;for(let k=i+1;k<n;k++)if(Math.abs(a[k][i])>Math.abs(a[mx][i]))mx=k;[a[i],a[mx]]=[a[mx],a[i]];const p=a[i][i];for(let j=0;j<2*n;j++)a[i][j]/=p;for(let k=0;k<n;k++){if(k===i)continue;const f=a[k][i];for(let j=0;j<2*n;j++)a[k][j]-=f*a[i][j];}}
+  return a.map(r=>r.slice(n));}
+matT(m){return m[0].map((_,j)=>m.map(r=>r[j]));}
+matMul(a,b){const r=[];for(let i=0;i<a.length;i++){r[i]=[];for(let j=0;j<b[0].length;j++){let s=0;for(let k=0;k<a[0].length;k++)s+=a[i][k]*b[k][j];r[i][j]=s;}}return r;}
+matStr(m){return m.map(r=>'['+r.map(v=>this.fmt(v)).join('  ')+']').join('');}
+
+//── vector ──
+showVec(name){
+  const v=this.vecs[name],W=document.getElementById('workContent');
+  let h=`<h3>向量 ${name}</h3><div style="display:flex;gap:4px;justify-content:center;margin:8px 0">`;
+  for(let i=0;i<3;i++)h+=`<input class="minp" id="ve_${i}" value="${v[i]}">`;
+  h+='</div>';
+  h+=`<button class="msave" onclick="C.vecSave('${name}')">保存</button>`;
+  h+=`<button class="mbtn-close" onclick="C.closeModal('workModal')">关闭</button>`;
+  W.innerHTML=h;document.getElementById('workModal').classList.add('on');
+}
+vecSave(name){for(let i=0;i<3;i++){const el=document.getElementById(`ve_${i}`);if(el)this.vecs[name][i]=+el.value||0;}this.closeModal('workModal');}
+vecOp(op){
+  const A=this.vecs.A,B=this.vecs.B;
+  switch(op){
+    case'dot':{const r=A[0]*B[0]+A[1]*B[1]+A[2]*B[2];this.res='A·B='+this.fmt(r);this.ans=r;break;}
+    case'cross':{const r=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];this.res='A×B=('+r.map(v=>this.fmt(v)).join(', ')+')';this.ans=r;break;}
+    case'norm':{const n=Math.sqrt(A[0]**2+A[1]**2+A[2]**2);this.res='|A|='+this.fmt(n);this.ans=n;break;}
+    case'add':{const r=[A[0]+B[0],A[1]+B[1],A[2]+B[2]];this.res='A+B=('+r.map(v=>this.fmt(v)).join(', ')+')';this.ans=r;break;}
+    case'sub':{const r=[A[0]-B[0],A[1]-B[1],A[2]-B[2]];this.res='A-B=('+r.map(v=>this.fmt(v)).join(', ')+')';this.ans=r;break;}
+    case'angle':{const dot=A[0]*B[0]+A[1]*B[1]+A[2]*B[2];const na=Math.sqrt(A[0]**2+A[1]**2+A[2]**2);const nb=Math.sqrt(B[0]**2+B[1]**2+B[2]**2);let a=Math.acos(dot/(na*nb));if(this.ang==='DEG')a=a*180/Math.PI;this.res='θ='+this.fmt(a)+(this.ang==='DEG'?'°':'');this.ans=a;break;}
+    case'unit':{const n=Math.sqrt(A[0]**2+A[1]**2+A[2]**2);const r=[A[0]/n,A[1]/n,A[2]/n];this.res='Â=('+r.map(v=>this.fmt(v)).join(', ')+')';this.ans=r;break;}
+  }
+  this.isNew=true;this.upd();this.closeModal('workModal');
+}
+
+//── equation solving ──
+showEqn(order){
+  const W=document.getElementById('workContent');
+  let h=`<h3>${order}元方程组</h3>`;
+  if(order===2){
+    h+='<p style="font-size:10px;color:#666;text-align:center">a₁x+b₁y=c₁ &nbsp;/&nbsp; a₂x+b₂y=c₂</p>';
+    h+='<div class="eq-row"><span class="eq-lbl">a₁</span><input class="eq-inp" id="e_a1" value="1"><span class="eq-lbl">b₁</span><input class="eq-inp" id="e_b1" value="1"><span class="eq-lbl">c₁</span><input class="eq-inp" id="e_c1" value="5"></div>';
+    h+='<div class="eq-row"><span class="eq-lbl">a₂</span><input class="eq-inp" id="e_a2" value="2"><span class="eq-lbl">b₂</span><input class="eq-inp" id="e_b2" value="-1"><span class="eq-lbl">c₂</span><input class="eq-inp" id="e_c2" value="1"></div>';
+    h+='<button class="eq-solve" onclick="C.solve2()">求解</button><div class="eq-res" id="eq-res"></div>';
+  }else if(order===3){
+    h+='<p style="font-size:9px;color:#666;text-align:center">a₁x+b₁y+c₁z=d₁ / a₂x+b₂y+c₂z=d₂ / a₃x+b₃y+c₃z=d₃</p>';
+    for(let r=1;r<=3;r++){
+      h+=`<div class="eq-row">`;
+      for(let c of['a','b','c','d'])h+=`<span class="eq-lbl">${c}${r}</span><input class="eq-inp" id="e_${c}${r}" value="${r===1?'1':r===2?'2':'3'}">`;
+      h+='</div>';
+    }
+    h+='<button class="eq-solve" onclick="C.solve3()">求解</button><div class="eq-res" id="eq-res"></div>';
+  }else if(order===4){
+    h+='<p style="font-size:8px;color:#666;text-align:center">四元一次方程组</p>';
+    for(let r=1;r<=4;r++){
+      h+=`<div class="eq-row">`;
+      for(let c of['a','b','c','d','e'])h+=`<span class="eq-lbl" style="font-size:8px">${c}${r}</span><input class="eq-inp" style="width:42px" id="e4_${c}${r}" value="1">`;
+      h+='</div>';
+    }
+    h+='<button class="eq-solve" onclick="C.solve4()">求解</button><div class="eq-res" id="eq-res"></div>';
+  }
+  h+=`<button class="mbtn-close" onclick="C.closeModal('workModal')">关闭</button>`;
+  W.innerHTML=h;document.getElementById('workModal').classList.add('on');
+}
+solve2(){
+  const a1=+g('e_a1').value,b1=+g('e_b1').value,c1=+g('e_c1').value;
+  const a2=+g('e_a2').value,b2=+g('e_b2').value,c2=+g('e_c2').value;
+  const d=a1*b2-a2*b1;
+  if(Math.abs(d)<1e-10){g('eq-res').innerHTML='<span style="color:red">无唯一解</span>';return;}
+  const x=(c1*b2-c2*b1)/d,y=(a1*c2-a2*c1)/d;
+  g('eq-res').innerHTML=`x = ${this.fmt(x)}<br>y = ${this.fmt(y)}`;
+  this.res='x='+this.fmt(x)+' y='+this.fmt(y);this.ans=x;this.isNew=true;this.upd();
+}
+solve3(){
+  const A=[],B=[];
+  for(let r=1;r<=3;r++){A.push([+g(`e_a${r}`).value,+g(`e_b${r}`).value,+g(`e_c${r}`).value]);B.push(+g(`e_d${r}`).value);}
+  try{
+    const inv=this.matInv(A);
+    const x=inv[0][0]*B[0]+inv[0][1]*B[1]+inv[0][2]*B[2];
+    const y=inv[1][0]*B[0]+inv[1][1]*B[1]+inv[1][2]*B[2];
+    const z=inv[2][0]*B[0]+inv[2][1]*B[1]+inv[2][2]*B[2];
+    g('eq-res').innerHTML=`x = ${this.fmt(x)}<br>y = ${this.fmt(y)}<br>z = ${this.fmt(z)}`;
+    this.res=`x=${this.fmt(x)} y=${this.fmt(y)} z=${this.fmt(z)}`;this.ans=x;this.isNew=true;this.upd();
+  }catch(e){g('eq-res').innerHTML='<span style="color:red">无唯一解</span>';}
+}
+solve4(){
+  const A=[],B=[];
+  for(let r=1;r<=4;r++){A.push([+g(`e4_a${r}`).value,+g(`e4_b${r}`).value,+g(`e4_c${r}`).value,+g(`e4_d${r}`).value]);B.push(+g(`e4_e${r}`).value);}
+  try{
+    const inv=this.matInv(A);const res=[];
+    for(let i=0;i<4;i++){let s=0;for(let j=0;j<4;j++)s+=inv[i][j]*B[j];res.push(s);}
+    g('eq-res').innerHTML=res.map((v,i)=>`${String.fromCharCode(120+i)} = ${this.fmt(v)}`).join('<br>');
+    this.res=res.map((v,i)=>`${String.fromCharCode(120+i)}=${this.fmt(v)}`).join(' ');this.ans=res[0];this.isNew=true;this.upd();
+  }catch(e){g('eq-res').innerHTML='<span style="color:red">无唯一解</span>';}
+}
+
+//── stat ──
+showStat(){
+  const W=document.getElementById('workContent');
+  let h=`<h3>统计</h3><div style="max-height:160px;overflow-y:auto">`;
+  h+='<table class="stat-table"><tr><th>#</th><th>x</th><th>y</th></tr>';
+  for(let i=0;i<this.statData.length;i++){
+    h+=`<tr><td>${i+1}</td><td><input class="stat-inp" id="sd_x${i}" value="${this.statData[i][0]||''}"></td><td><input id="sd_y${i}" value="${this.statData[i]&&this.statData[i][1]||''}"></td></tr>`;
+  }
+  h+='</table></div>';
+  h+='<div style="text-align:center;margin-top:6px"><button class="stat-add" onclick="C.statAdd()">+数据</button><button class="stat-add" onclick="C.statCalc()">计算统计</button></div>';
+  h+='<div class="stat-res" id="stat-res"></div>';
+  h+=`<button class="mbtn-close" onclick="C.closeModal('workModal')">关闭</button>`;
+  W.innerHTML=h;document.getElementById('workModal').classList.add('on');
+}
+statAdd(){
+  this.statData.push([0,0]);this.showStat();
+}
+statCalc(){
+  // read data
+  for(let i=0;i<this.statData.length;i++){
+    const ex=document.getElementById(`sd_x${i}`),ey=document.getElementById(`sd_y${i}`);
+    if(ex)this.statData[i][0]=+ex.value||0;
+    if(ey)this.statData[i][1]=+ey.value||0;
+  }
+  const xs=this.statData.map(d=>d[0]).filter(v=>!isNaN(v));
+  if(!xs.length)return;
+  const n=xs.length,sum=xs.reduce((a,b)=>a+b,0),mean=sum/n;
+  const sum2=xs.reduce((a,b)=>a+b*b,0);
+  const var_p=sum2/n-mean*mean;
+  const var_s=n>1?(sum2-n*mean*mean)/(n-1):0;
+  const sorted=[...xs].sort((a,b)=>a-b);
+  const min=sorted[0],max=sorted[n-1],med=n%2?sorted[Math.floor(n/2)]:(sorted[n/2-1]+sorted[n/2])/2;
+  let html=`<b>n=${n}</b> Σx=${this.fmt(sum)} Σx²=${this.fmt(sum2)}<br>`;
+  html+=`x̄=${this.fmt(mean)} σn=${this.fmt(Math.sqrt(Math.abs(var_p)))} σn-1=${this.fmt(Math.sqrt(Math.abs(var_s)))}<br>`;
+  html+=`min=${this.fmt(min)} Med=${this.fmt(med)} max=${this.fmt(max)}`;
+  document.getElementById('stat-res').innerHTML=html;
+  this.res='x̄='+this.fmt(mean);this.ans=mean;this.isNew=true;this.upd();
+}
+
+//── base-n ──
+showBase(){
+  const val=parseInt(this.res)||0,W=document.getElementById('workContent');
+  let h=`<h3>进制转换</h3>`;
+  h+=`<div style="font-size:12px;margin:8px 0;line-height:1.8">`;
+  h+=`DEC: <b>${val}</b><br>`;
+  h+=`HEX: <b>${val.toString(16).toUpperCase()}</b><br>`;
+  h+=`OCT: <b>${val.toString(8)}</b><br>`;
+  h+=`BIN: <b>${val.toString(2)}</b>`;
+  h+='</div>';
+  h+='<div style="margin:8px 0"><input class="minp" id="base-inp" value="'+val+'" style="width:100px"><select id="base-sel" style="padding:4px;margin-left:4px"><option value="10">DEC</option><option value="16">HEX</option><option value="8">OCT</option><option value="2">BIN</option></select></div>';
+  h+='<button class="msave" onclick="C.baseConvert()">转换</button>';
+  h+=`<button class="mbtn-close" onclick="C.closeModal('workModal')">关闭</button>`;
+  W.innerHTML=h;document.getElementById('workModal').classList.add('on');
+}
+baseConvert(){
+  const inp=document.getElementById('base-inp').value,base=+document.getElementById('base-sel').value;
+  const val=parseInt(inp,base);if(isNaN(val))return;
+  this.res='DEC:'+val+' HEX:'+val.toString(16).toUpperCase()+' OCT:'+val.toString(8)+' BIN:'+val.toString(2);
+  this.ans=val;this.isNew=true;this.upd();this.closeModal('workModal');
+}
+
+//── helpers ──
+fact(n){if((n<0||n!==Math.floor(n))||n>170)return NaN;if(n<=1)return 1;let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+perm(n,r){return this.fact(n)/this.fact(n-r);}
+comb(n,r){return this.perm(n,r)/this.fact(r);}
+toggleSD(){
+  this.resHtml='';
+  const v=parseFloat(this.res);if(isNaN(v))return;
+  for(let d=1;d<=1000;d++){const n=Math.round(v*d);if(Math.abs(v-n/d)<1e-9){if(d===1){this.res=String(n);break;}const g2=this.gcd(Math.abs(n),d);this.res=(n/g2)+'/'+(d/g2);break;}}
+  this.upd();
+}
+toggleENG(){
+  const v=parseFloat(this.res);if(isNaN(v)||v===0)return;
+  const e=Math.floor(Math.log10(Math.abs(v))),ee=Math.floor(e/3)*3;
+  this.res=(v/Math.pow(10,ee)).toFixed(3)+'×10^'+ee;this.upd();
+}
+gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
+setMode(m){this.mode=m;this.showMenu=false;this.closeModal('modModal');this.upd();if(m==='MATRIX')this.showMatPicker();if(m==='VECTOR')this.showVecPicker();if(m==='EQN')this.showEqnPicker();if(m==='BASE')this.showBase();if(m==='STAT')this.showStat();}
+setAng(a){this.ang=a;this.closeModal('setModal');this.upd();}
+setFix(f){this.fix=f;this.closeModal('setModal');this.upd();}
+closeModal(id){document.getElementById(id).classList.remove('on');}
+
+//── sub-menu pickers ──
+showMatPicker(){
+  const W=document.getElementById('workContent');
+  let h='<h3>矩阵</h3><div class="mgrid">';
+  for(let n of['A','B','C','D'])h+=`<button class="mbtn" onclick="C.showMat('${n}')">Mat ${n}<span class="sub">编辑</span></button>`;
+  h+=`<button class="mbtn" onclick="C.matOp('det')">det<span class="sub">行列式</span></button>`;
+  h+=`<button class="mbtn" onclick="C.matOp('inv')">⁻¹<span class="sub">逆矩阵</span></button>`;
+  h+=`<button class="mbtn" onclick="C.matOp('T')">T<span class="sub">转置</span></button>`;
+  h+=`<button class="mbtn" onclick="C.matOp('A+B')">A+B<span class="sub">加法</span></button>`;
+  h+=`<button class="mbtn" onclick="C.matOp('A-B')">A-B<span class="sub">减法</span></button>`;
+  h+=`<button class="mbtn" onclick="C.matOp('A×B')">A×B<span class="sub">乘法</span></button>`;
+  h+='</div>';
+  h+=`<button class="mbtn-close" onclick="C.closeModal('workModal')">关闭</button>`;
+  W.innerHTML=h;document.getElementById('workModal').classList.add('on');
+}
+showVecPicker(){
+  const W=document.getElementById('workContent');
+  let h='<h3>向量</h3><div class="mgrid">';
+  for(let n of['A','B','C','D'])h+=`<button class="mbtn" onclick="C.showVec('${n}')">Vec ${n}<span class="sub">编辑</span></button>`;
+  h+=`<button class="mbtn" onclick="C.vecOp('dot')">A·B<span class="sub">内积</span></button>`;
+  h+=`<button class="mbtn" onclick="C.vecOp('cross')">A×B<span class="sub">叉积</span></button>`;
+  h+=`<button class="mbtn" onclick="C.vecOp('norm')">|A|<span class="sub">模</span></button>`;
+  h+=`<button class="mbtn" onclick="C.vecOp('angle')">∠<span class="sub">夹角</span></button>`;
+  h+=`<button class="mbtn" onclick="C.vecOp('unit')">Â<span class="sub">单位向量</span></button>`;
+  h+=`<button class="mbtn" onclick="C.vecOp('add')">A+B<span class="sub">加法</span></button>`;
+  h+=`<button class="mbtn" onclick="C.vecOp('sub')">A-B<span class="sub">减法</span></button>`;
+  h+='</div>';
+  h+=`<button class="mbtn-close" onclick="C.closeModal('workModal')">关闭</button>`;
+  W.innerHTML=h;document.getElementById('workModal').classList.add('on');
+}
+showEqnPicker(){
+  const W=document.getElementById('workContent');
+  let h='<h3>方程/函数</h3><div class="mgrid">';
+  h+=`<button class="mbtn" onclick="C.showEqn(2)">二元<span class="sub">2×2方程组</span></button>`;
+  h+=`<button class="mbtn" onclick="C.showEqn(3)">三元<span class="sub">3×3方程组</span></button>`;
+  h+=`<button class="mbtn" onclick="C.showEqn(4)">四元<span class="sub">4×4方程组</span></button>`;
+  h+='</div>';
+  h+=`<button class="mbtn-close" onclick="C.closeModal('workModal')">关闭</button>`;
+  W.innerHTML=h;document.getElementById('workModal').classList.add('on');
+}
+}
+
+function g(id){return document.getElementById(id);}
+const C=new Calc();
+
+function fitCalculator(){
+  if(typeof window==='undefined')return;
+  const calc=document.querySelector('.calc'),wrap=document.querySelector('.fit-wrap');
+  if(!calc||!wrap)return;
+  const pad=18;
+  const designW=468;
+  const designH=860;
+  const scale=Math.min(1,(window.innerWidth-pad)/designW,(window.innerHeight-pad)/designH);
+  const s=Math.max(.42,scale);
+  document.documentElement.style.setProperty('--ui-scale',String(s));
+  wrap.style.width=(designW*s)+'px';
+  wrap.style.height=(designH*s)+'px';
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('resize',fitCalculator);
+  window.addEventListener('load',fitCalculator);
+  setTimeout(fitCalculator,0);
+}
+
+// keyboard
+document.addEventListener('keydown',e=>{
+  e.preventDefault();
+  const km={'0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9',
+    '.':'.','+':'+','-':'−','*':'×','/':'÷','Enter':'=','=':'=','Backspace':'DEL','Delete':'AC',
+    'Escape':'AC','ArrowLeft':'←','ArrowRight':'→','ArrowUp':'↑','ArrowDown':'↓',
+    '(':'(',')':')','^':'pow','i':'i','p':'S_EXP','f':'frac','m':'MENU','s':'sin','c':'cos','t':'tan','l':'log','n':'ln'};
+  if(km[e.key])C.key(km[e.key]);
+});
+</script>
+</body>
+</html>

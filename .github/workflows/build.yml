@@ -1,0 +1,26 @@
+name: Build macOS App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install Pillow
+        run: python -m pip install pillow
+      - name: Build
+        run: ./scripts/build.sh
+      - name: Upload app zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: 991Calc-for-macOS
+          path: dist/991Calc-for-macOS.zip
+

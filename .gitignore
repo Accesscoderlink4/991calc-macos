@@ -1,0 +1,19 @@
+.DS_Store
+._*
+*.swp
+*.tmp
+
+# Local reference material and screenshots from product pages/manuals.
+*.pdf
+主要功能的显示.png
+数学的自然显示.png
+变量的一览表.png
+图标菜单栏信息显示.png
+计算器整体界面布局.png
+
+# Generated release archives.
+dist/
+
+# Code signing metadata is regenerated locally.
+*.app/Contents/_CodeSignature/
+
